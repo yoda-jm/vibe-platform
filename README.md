@@ -3,6 +3,8 @@
 Une petite plateforme auto-hébergée pour créer des applis web avec Claude Code depuis un
 navigateur, et les publier en HTTPS sans toucher à l'infra.
 
+**[Présentation et schémas](https://yoda-jm.github.io/vibe-platform/)**
+
 On code dans [CloudCLI](https://www.npmjs.com/package/@cloudcli-ai/cloudcli). Pour publier, on
 écrit un fichier `.deploy.json` dans le dossier de l'appli : en une minute environ, elle est
 sur `https://<nom>.app.example.com`.
@@ -24,6 +26,7 @@ Internet ─(80/443)→ routeur ─→ machine Docker
 | `platform/systemd/` | Démarrage au boot, publication chaque minute |
 | `platform/workspace/` | Consignes données au Claude du bac à sable (modèles à adapter) |
 | `cloudcli-docker/` | Image de CloudCLI |
+| `docs/` | Page de présentation (GitHub Pages) |
 
 ## Installation
 
