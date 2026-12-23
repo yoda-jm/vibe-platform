@@ -1,0 +1,14 @@
+[Unit]
+Description=vibe-platform : démarre le stack (Traefik + CloudCLI) et publie les apps au boot
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/vibe/platform
+ExecStart=/opt/vibe/platform/apply.sh
+
+[Install]
+WantedBy=multi-user.target

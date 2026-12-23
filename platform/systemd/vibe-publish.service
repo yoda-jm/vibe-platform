@@ -1,0 +1,9 @@
+[Unit]
+Description=Auto-publish des apps du sandbox (génère les compose depuis les manifestes .deploy.json)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/vibe/platform
+ExecStart=/opt/vibe/platform/publish.sh
