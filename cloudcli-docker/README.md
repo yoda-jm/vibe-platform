@@ -3,6 +3,9 @@
 Image utilisée par `../platform`. Le `docker-compose.yml` de ce dossier sert à la lancer
 seule, sur un poste, sans Traefik.
 
+Pour installer la plateforme complète, suis le
+[tutoriel](https://yoda-jm.github.io/vibe-platform/tutoriel.html).
+
 ```bash
 cp .env.example .env && chmod 600 .env
 mkdir -p data claude-config        # à créer avant, sinon Docker les crée en root
