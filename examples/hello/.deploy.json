@@ -1,0 +1,1 @@
+{ "name": "hello", "subdomain": "hello", "type": "static", "dir": ".", "public": true }

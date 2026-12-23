@@ -4,36 +4,34 @@ services:
     image: cloudcli-local
     container_name: cloudcli
     restart: unless-stopped
-    # non-root : Claude Code refuse de tourner en root (bloque --dangerously-skip-permissions).
-    # uid/gid 1000 = 'node' dans l'image = l'utilisateur 1000 de l'hôte -> les perms des fichiers montés collent.
+    # Non-root: Claude Code refuses --dangerously-skip-permissions as root.
+    # uid/gid 1000 = 'node' in the image = user 1000 on the host, so mounted files match.
     user: "1000:1000"
     ports:
-      - "3001:3001"                 # UI web CloudCLI (API + frontend)
-      # Port dédié à l'app développée dans le conteneur.
-      # Non-standard exprès, pour éviter les collisions avec d'autres serveurs.
-      # Son serveur de dev doit écouter sur 0.0.0.0:8422 (PAS 127.0.0.1).
+      - "3001:3001"                 # CloudCLI web UI (API + frontend)
+      # Port for the app being developed in the container. Unusual on purpose, to avoid
+      # clashes. Its dev server must listen on 0.0.0.0:8422 (NOT 127.0.0.1).
       - "8422:8422"
     environment:
       HOME: /home/node
-      # Racine des projets : le sélecteur "nouveau projet" démarre ici ET tous les
-      # projets sont confinés sous /workspace (persistant + isolé de tes données host).
+      # Root of all projects: the "new project" picker starts here and projects stay
+      # under /workspace (persistent + isolated from the host's data).
       WORKSPACES_ROOT: /workspace
       SERVER_PORT: 3001
       HOST: 0.0.0.0
       CLAUDE_CLI_PATH: claude
       CLAUDE_CONFIG_DIR: /home/node/.claude
-      DATABASE_PATH: /data/auth.db  # login de l'UI web elle-même (à ne pas confondre avec ton login Claude)
+      DATABASE_PATH: /data/auth.db  # login of the web UI itself (not the Claude login)
       CONTEXT_WINDOW: 160000
-      # Jeton long-lived (généré par `claude setup-token`), si présent dans .env.
-      # Immunisé contre l'expiration/refresh. Prioritaire sur le fichier credentials.
+      # Long-lived token (from `claude setup-token`), if set in .env.
+      # Takes precedence over the credentials file.
       CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
     volumes:
-      # Config Claude ISOLÉE du conteneur (répertoire, donc les écritures atomiques
-      # persistent correctement) : projets/sessions/historique + jeton d'auth créés
-      # dans l'UI restent confinés ici, séparés de tes données Claude locales.
-      # Plus aucun partage du fichier credentials de l'hôte : jeton indépendant, durable.
+      # Claude config ISOLATED to the container: projects, sessions, history and logins
+      # made in the UI stay here, separate from the host's Claude data. It is a directory,
+      # not a single file, so that atomic writes persist.
       - ./claude-config:/home/node/.claude
-      # Base de l'UI (utilisateurs web) — persistée.
+      # UI database (web users), persisted.
       - ./data:/data
-      # Espace de travail = platform/workspace (autant de projets que voulu).
+      # Workspace = platform/workspace (as many projects as you like).
       - ../platform/workspace:/workspace

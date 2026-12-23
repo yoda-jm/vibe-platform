@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial: install and use vibe-platform</title>
+<meta name="description" content="Install vibe-platform, publish a first app, understand how it works, keep it up to date and fix problems.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="wrap" aria-label="Main"><a href="./"><b>vibe-platform</b></a><span><a href="https://github.com/yoda-jm/vibe-platform">GitHub</a></span></nav>
+<main class="doc">
+<h1>Install and use vibe-platform</h1>
+<p class="lead">From an empty machine to a first app online, then what you need to know to keep it running. Replace <code>example.com</code> with your domain everywhere.</p>
+<div class="toc">
+  <a href="#before">Before you start</a><a href="#network">1. Set up the network</a><a href="#install">2. Install</a><a href="#claude">3. Connect Claude</a><a href="#first">4. Publish a first app</a><a href="#data">5. An app that keeps data</a><a href="#how">How it works</a><a href="#manifest">The .deploy.json file</a><a href="#upkeep">Update and back up</a><a href="#troubleshooting">Troubleshooting</a>
+</div>
+
+<h2 id="before">Before you start</h2>
+<p>You need:</p>
+<ul>
+  <li>a dedicated Linux machine, or a VM, with a fixed IP address on your network;</li>
+  <li><a href="https://docs.docker.com/engine/install/">Docker and Docker Compose</a>, plus <code>git</code> and <code>jq</code>;</li>
+  <li>a domain name whose DNS you manage;</li>
+  <li>control of your router, and a public IP address that accepts ports 80 and 443;</li>
+  <li>a Claude subscription.</li>
+</ul>
+<p class="warn">Pick a machine that holds nothing precious. Docker builds and runs the apps on it.</p>
+
+<h2 id="network">1. Set up the network</h2>
+<h3>Public DNS</h3>
+<p>Create three records pointing to your public IP address:</p>
+<pre tabindex="0"><code>*.app.example.com      the apps
+cloudcli.example.com   the interface you code in
+traefik.example.com    the Traefik dashboard</code></pre>
+<p>The last two must exist too, even though you only use them from home: Let's Encrypt goes through them, on port 80, to issue their certificates.</p>
+<h3>Local DNS</h3>
+<p>At home, the same names must lead to the machine's local address. Set this in your router if it allows it, or in the <code>hosts</code> file of each computer.</p>
+<h3>Router</h3>
+<p>Forward ports <b class="pub">80 and 443</b> (TCP) to the machine. If you have two routers in a row, do it on both.</p>
+<p class="warn"><b>Never forward port 8443.</b> It leads to CloudCLI, which gives a shell and uses your Claude subscription.</p>
+
+<h2 id="install">2. Install</h2>
+<p>As root, on the machine:</p>
+<pre tabindex="0"><code>git clone https://github.com/yoda-jm/vibe-platform /opt/vibe
+cd /opt/vibe/platform
+cp .env.example .env &amp;&amp; chmod 600 .env
+nano .env</code></pre>
+<p>In <code>.env</code>, fill in <code>BASE_DOMAIN</code>, <code>PUBLISH_DOMAIN</code> and <code>ACME_EMAIL</code>. Leave the Claude token empty for now. Then start:</p>
+<pre tabindex="0"><code>mkdir -p cloudcli/claude-config cloudcli/data
+chown -R 1000:1000 cloudcli workspace
+./apply.sh</code></pre>
+<p>To have the platform start with the machine and publish on its own:</p>
+<pre tabindex="0"><code>cp systemd/* /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable vibe-platform.service
+systemctl enable --now vibe-publish.timer</code></pre>
+<p>From your network, open <code>https://cloudcli.example.com:8443</code> and <b>create the account right away</b>: until you do, anyone on your network can create it instead.</p>
+
+<h2 id="claude">3. Connect Claude</h2>
+<pre tabindex="0"><code>docker compose exec cloudcli claude setup-token</code></pre>
+<p>The command shows a link to open, then a token. Paste it into <code>.env</code>, on the <code>CLAUDE_CODE_OAUTH_TOKEN=</code> line, and apply:</p>
+<pre tabindex="0"><code>docker compose up -d
+docker compose exec cloudcli claude -p "Say hello"</code></pre>
+<p>Also adapt <code>workspace/CLAUDE.md</code> and <code>workspace/PLATFORM.md</code>. Claude reads the platform's rules there: your domain, and your mail server if you have one. If not, remove that part.</p>
+
+<h2 id="first">4. Publish a first app</h2>
+<p>In CloudCLI, create a project in <code>/workspace/hello</code> and ask, for example:</p>
+<pre tabindex="0"><code>Create a page that says hello and publish it.</code></pre>
+<p>Claude writes the page and a <code>.deploy.json</code> file. About a minute later, it is at <code>https://hello.app.example.com</code>.</p>
+<p>To try it without Claude, copy the example from the repository:</p>
+<pre tabindex="0"><code>cp -R /opt/vibe/examples/hello /opt/vibe/platform/workspace/
+chown -R 1000:1000 /opt/vibe/platform/workspace/hello</code></pre>
+<p>To take an app down, delete its <code>.deploy.json</code>.</p>
+
+<h2 id="data">5. An app that keeps data</h2>
+<p>The <a href="https://github.com/yoda-jm/vibe-platform/tree/main/examples/counter"><code>counter</code></a> example counts its visits. It is a small Python server with a Dockerfile and this manifest:</p>
+<pre tabindex="0"><code>{
+  "name": "counter",
+  "subdomain": "counter",
+  "type": "dockerfile",
+  "dir": ".",
+  "port": 8080,
+  "public": true,
+  "data": "/app/data"
+}</code></pre>
+<p>The total is written to <code>/app/data</code>. Change the code and wait for the new deployment: the counter picks up where it left off.</p>
+
+<h2 id="how">How it works</h2>
+<h3>When someone opens an app</h3>
+<ol>
+  <li>DNS leads to your router, which passes port 443 to the machine.</li>
+  <li>Traefik terminates HTTPS there and reads the requested name.</li>
+  <li>It passes the request to the app's container, which it found through its Docker labels.</li>
+</ol>
+<h3>When the code changes</h3>
+<ol>
+  <li>Every minute, <code>publish.sh</code> goes through the <code>.deploy.json</code> files.</li>
+  <li>It rejects values that do not fit the expected format, and links that leave the app's folder.</li>
+  <li>For each valid app, it generates a Compose file from a fixed template.</li>
+  <li>Docker rebuilds the image if the code has changed, and leaves the other containers alone.</li>
+  <li>An app without a valid manifest is stopped. Its data stays.</li>
+</ol>
+<p>A <code>static</code> app has no image: nginx serves the folder directly, and a change shows when you reload the page.</p>
+<h3>Where things are</h3>
+<div class="tbl" tabindex="0"><table>
+<tr><th>In <code>/opt/vibe/platform</code></th><th>Contents</th></tr>
+<tr><td><code>workspace/</code></td><td>The apps' code, visible in CloudCLI</td></tr>
+<tr><td><code>appdata/</code></td><td>The apps' data, not visible in CloudCLI</td></tr>
+<tr><td><code>apps/</code></td><td>The generated Compose files, not to be edited</td></tr>
+<tr><td><code>cloudcli/</code></td><td>Accounts and conversations</td></tr>
+<tr><td><code>letsencrypt/</code></td><td>Certificates</td></tr>
+<tr><td><code>.env</code></td><td>Your settings and the Claude token</td></tr>
+</table></div>
+
+<h2 id="manifest">The .deploy.json file</h2>
+<div class="tbl" tabindex="0"><table>
+<tr><th>Field</th><th>Role</th><th>Default</th></tr>
+<tr><td><code>name</code></td><td>Unique app name: lowercase letters, digits and hyphens, 40 characters at most</td><td>required</td></tr>
+<tr><td><code>subdomain</code></td><td>Start of the address</td><td><code>name</code></td></tr>
+<tr><td><code>type</code></td><td><code>static</code> for files, <code>dockerfile</code> for a server</td><td><code>static</code></td></tr>
+<tr><td><code>dir</code></td><td>Subfolder to publish, without spaces</td><td><code>.</code></td></tr>
+<tr><td><code>port</code></td><td>The server's port, passed in the <code>PORT</code> variable (<code>dockerfile</code> type)</td><td><code>80</code></td></tr>
+<tr><td><code>public</code></td><td><code>false</code> adds an IP address filter, unreliable behind a NAT</td><td><code>true</code></td></tr>
+<tr><td><code>data</code></td><td>Path of the persistent storage, in the container</td><td>none</td></tr>
+</table></div>
+<p>Each app is limited to 512 MB of memory and one CPU. You can change these limits in <code>publish.sh</code>.</p>
+<p class="warn">An app's name is not a secret: the address on every certificate is listed in public logs. An app that holds private data must ask for a login.</p>
+
+<h2 id="upkeep">Update and back up</h2>
+<h3>Update</h3>
+<pre tabindex="0"><code>cd /opt/vibe &amp;&amp; git pull
+cd platform
+docker compose pull traefik
+docker compose build --pull --no-cache cloudcli
+./apply.sh</code></pre>
+<p>The build gets the latest versions of Claude Code and CloudCLI. If you adapted the two files in <code>workspace/</code>, <code>git pull</code> may report a conflict when the repository changes them too.</p>
+<h3>Back up</h3>
+<pre tabindex="0"><code>cd /opt/vibe/platform
+tar czf /root/vibe-$(date +%F).tar.gz .env workspace appdata cloudcli letsencrypt</code></pre>
+<p>Copy the archive to another machine and protect it: it contains your Claude token. If an app uses a database, stop the app during the copy.</p>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3>My app does not show up</h3>
+<pre tabindex="0"><code>cd /opt/vibe/platform &amp;&amp; ./publish.sh</code></pre>
+<p>A <code>SKIP</code> line gives the reason for a rejection. If a build fails, the error is shown and the apps after it wait until it is fixed.</p>
+<h3>The app shows “Bad Gateway”</h3>
+<p>It is stopped, or not listening in the right place. The server must listen on <code>0.0.0.0</code>, on the port given by the <code>PORT</code> variable.</p>
+<pre tabindex="0"><code>docker logs app-my-app-my-app-1 --tail 50</code></pre>
+<h3>The browser reports an invalid certificate</h3>
+<pre tabindex="0"><code>docker compose logs traefik | grep -i acme</code></pre>
+<p>Check that the name leads to your public IP address and that port 80 is open from the outside. A phone hotspot is enough to test.</p>
+<h3>It works from outside, but not from home</h3>
+<p>Your computer is probably not using the local DNS. Check that the name gives the machine's local address there, and turn off the browser's secure DNS if it is on.</p>
+<h3>CloudCLI stops answering in the chat</h3>
+<p>Log out and log back in: the web session may have expired. If that is not enough, test Claude with the command from step 3 and renew the token if needed.</p>
+</main>
+<div class="wrap"><footer class="end">Found a mistake in this tutorial? <a href="https://github.com/yoda-jm/vibe-platform/issues">Report it on GitHub</a>.</footer></div>
+</body>
+</html>

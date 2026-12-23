@@ -1,66 +1,66 @@
 name: platform
 
-# Réseau partagé entre Traefik et toutes les apps publiées.
-# Traefik découvre automatiquement tout conteneur portant les labels traefik.* sur ce réseau.
+# Network shared by Traefik and every published app.
+# Traefik automatically discovers any container with traefik.* labels on this network.
 networks:
   edge:
     name: edge
 
 services:
   # ---------------------------------------------------------------------------
-  # INGRESS : Traefik. Termine le TLS (Let's Encrypt HTTP-01), route par Host().
-  # Aucune conf à recharger : il watch le socket Docker et se reconfigure seul.
+  # INGRESS: Traefik. Terminates TLS (Let's Encrypt HTTP-01), routes by Host().
+  # No config to reload: it watches the Docker socket and reconfigures itself.
   # ---------------------------------------------------------------------------
   traefik:
-    image: traefik:v3         # dernière 3.x : gère l'API Docker 29 (la 3.3 tombait sur 1.24)
+    image: traefik:v3         # latest 3.x: supports the Docker 29 API (3.3 fell back to 1.24)
     restart: unless-stopped
     command:
       - --providers.docker=true
-      - --providers.docker.exposedbydefault=false      # une app n'est routée que si elle a traefik.enable=true
+      - --providers.docker.exposedbydefault=false      # an app is only routed if it has traefik.enable=true
       - --providers.docker.network=edge
       - --entrypoints.web.address=:80
       - --entrypoints.websecure.address=:443
-      # Entrypoint LAN-only : port NON redirigé depuis le WAN -> injoignable d'Internet
-      # (protection robuste pour CloudCLI, indépendante de l'IP source réécrite par la NAT).
+      # LAN-only entrypoint: port NOT forwarded from the WAN -> unreachable from the Internet
+      # (solid protection for CloudCLI, even when NAT rewrites the source IP).
       - --entrypoints.intranet.address=:8443
-      # http://host:8443 -> https://host:8443 (sinon un navigateur qui part en http renvoie 404)
+      # http://host:8443 -> https://host:8443 (otherwise a browser starting with http gets a 404)
       - --entrypoints.intranet.http.redirections.entrypoint.to=intranet
       - --entrypoints.intranet.http.redirections.entrypoint.scheme=https
-      # HTTP -> HTTPS systématique
+      # Always HTTP -> HTTPS
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
-      # ACME Let's Encrypt en challenge HTTP-01 (80 & 443 dispos -> aucun credential DNS requis)
+      # Let's Encrypt ACME with the HTTP-01 challenge (80 & 443 open -> no DNS credentials needed)
       - --certificatesresolvers.le.acme.httpchallenge=true
       - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
       - --certificatesresolvers.le.acme.email=${ACME_EMAIL}
       - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
-      # Dashboard (protégé, cf. labels) — pratique pour voir routes & certs
+      # Dashboard (protected, see labels): handy to see routes & certs
       - --api.dashboard=true
     environment:
-      # Docker 29 impose une API >= 1.40 ; le client de Traefik tomberait sinon sur 1.24.
+      # Docker 29 requires API >= 1.40; Traefik's client would otherwise fall back to 1.24.
       DOCKER_API_VERSION: "1.44"
     ports:
       - "80:80"
       - "443:443"
-      - "8443:8443"     # CloudCLI (LAN uniquement). NE PAS rediriger ce port sur la box.
+      - "8443:8443"     # CloudCLI (LAN only). DO NOT forward this port on the router.
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro   # lecture seule : Traefik n'a pas besoin d'écrire
+      - /var/run/docker.sock:/var/run/docker.sock:ro   # read-only mount
       - ./letsencrypt:/letsencrypt
     networks: [edge]
     labels:
       - traefik.enable=true
-      - traefik.http.routers.dashboard.rule=Host(`traefik.${BASE_DOMAIN:?à définir dans .env}`)
-      - traefik.http.routers.dashboard.entrypoints=intranet   # LAN only (port non redirigé), comme CloudCLI
+      - traefik.http.routers.dashboard.rule=Host(`traefik.${BASE_DOMAIN:?set it in .env}`)
+      - traefik.http.routers.dashboard.entrypoints=intranet   # LAN only (port not forwarded), like CloudCLI
       - traefik.http.routers.dashboard.tls.certresolver=le
       - traefik.http.routers.dashboard.service=api@internal
       - traefik.http.routers.dashboard.middlewares=lan-only
-      # LAN uniquement : bloque toute IP source non privée. Défini ici (sur Traefik)
-      # donc toujours disponible pour tous les routers (cloudcli, apps privées).
+      # LAN only: blocks any non-private source IP. Defined here (on Traefik)
+      # so it is always available to every router (cloudcli, private apps).
       - traefik.http.middlewares.lan-only.ipallowlist.sourcerange=127.0.0.1/32,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
 
   # ---------------------------------------------------------------------------
-  # DEV : CloudCLI UI (là où on vibe-code). Derrière auth, JAMAIS nu.
-  # C'est le seul conteneur "sensible" (shell + jeton subscription).
+  # DEV: CloudCLI UI (where the vibe coding happens). Behind auth, NEVER bare.
+  # The most sensitive container (shell + subscription token).
   # ---------------------------------------------------------------------------
   cloudcli:
     image: cloudcli-local
@@ -80,14 +80,14 @@ services:
     volumes:
       - ./cloudcli/claude-config:/home/node/.claude
       - ./cloudcli/data:/data
-      - ./workspace:/workspace                          # code des apps, partagé avec les conteneurs publiés
+      - ./workspace:/workspace                          # app code, shared with the published containers
     networks: [edge]
     labels:
       - traefik.enable=true
-      - traefik.http.routers.cloudcli.rule=Host(`cloudcli.${BASE_DOMAIN:?à définir dans .env}`)
-      # Entrypoint intranet (:8443, non redirigé) -> jamais joignable depuis Internet.
+      - traefik.http.routers.cloudcli.rule=Host(`cloudcli.${BASE_DOMAIN:?set it in .env}`)
+      # intranet entrypoint (:8443, not forwarded) -> never reachable from the Internet.
       - traefik.http.routers.cloudcli.entrypoints=intranet
       - traefik.http.routers.cloudcli.tls.certresolver=le
       - traefik.http.services.cloudcli.loadbalancer.server.port=3001
-      # lan-only en défense supplémentaire (l'isolation vient surtout du port non-forwardé).
+      # lan-only as extra defense (isolation mostly comes from the port not being forwarded).
       - traefik.http.routers.cloudcli.middlewares=lan-only

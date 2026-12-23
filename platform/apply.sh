@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# À lancer SUR LA VM. Démarre l'ingress + CloudCLI, puis publie les apps
-# (génère leurs compose depuis les manifestes workspace/*/.deploy.json).
-# Traefik découvre les routes tout seul : aucun "reload" nécessaire.
+# Run ON THE HOST. Starts the ingress + CloudCLI, then publishes the apps
+# (generates their Compose files from the workspace/*/.deploy.json manifests).
+# Traefik discovers the routes by itself: no reload needed.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-echo ">> Plateforme (Traefik + CloudCLI)"
+echo ">> Platform (Traefik + CloudCLI)"
 docker compose up -d --build
 
-echo ">> Publication des apps"
+echo ">> Publishing the apps"
 ./publish.sh
 
-echo "OK — routes actives, certificats émis automatiquement par Traefik."
+echo "OK: routes active, certificates issued automatically by Traefik."

@@ -1,6 +1,6 @@
 name: Pages
 
-# Publie docs/ (HTML statique) sur https://yoda-jm.github.io/vibe-platform/
+# Publishes docs/ (static HTML) to https://yoda-jm.github.io/vibe-platform/
 on:
   push:
     branches: [main]

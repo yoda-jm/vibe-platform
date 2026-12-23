@@ -5,8 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  # L'image installe les dernières versions de Claude Code et de CloudCLI :
-  # une construction par semaine signale une version qui casse.
+  # The image installs the latest Claude Code and CloudCLI: a weekly build
+  # catches a release that breaks it.
   schedule:
     - cron: "17 5 * * 1"
 
@@ -20,9 +20,9 @@ jobs:
       - uses: actions/checkout@v7
       - name: ShellCheck
         run: shellcheck --severity=warning platform/*.sh tests/*.sh
-      - name: Tests de publish.sh
+      - name: publish.sh tests
         run: ./tests/publish_test.sh
-      - name: Fichiers Compose
+      - name: Compose files
         run: |
           docker compose --env-file platform/.env.example -f platform/docker-compose.yml config -q
           docker compose --env-file cloudcli-docker/.env.example -f cloudcli-docker/docker-compose.yml config -q
@@ -31,15 +31,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Construire l'image CloudCLI
+      - name: Build the CloudCLI image
         run: docker build -t cloudcli-local cloudcli-docker
-      - name: Vérifier les deux outils
+      - name: Check both tools
         run: |
           docker run --rm cloudcli-local claude --version
           docker run --rm cloudcli-local sh -c 'command -v cloudcli'
-      - name: Appli d'exemple
+      - name: Example app
         run: |
-          docker build -t compteur examples/compteur
-          docker run -d --name compteur -e PORT=8080 -p 8080:8080 compteur
+          docker build -t counter examples/counter
+          docker run -d --name counter -e PORT=8080 -p 8080:8080 counter
           for i in $(seq 20); do curl -sf localhost:8080/ >/dev/null && break; sleep 1; done
-          curl -sf localhost:8080/ | grep 'Visites : 2'
+          curl -sf localhost:8080/ | grep 'Visits: 2'

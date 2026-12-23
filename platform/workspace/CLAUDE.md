@@ -1,109 +1,103 @@
-# Règles de cet environnement (à respecter dans TOUS les projets)
+# Rules of this environment (they apply to EVERY project)
 
-> ℹ️ **Modèle à adapter** : remplace `app.example.com`, `example.com` et `smtp.example.lan` par tes valeurs.
-> Lis **`/workspace/PLATEFORME.md`** pour comprendre la plateforme et comment publier des applis.
+> ℹ️ **Template to adapt**: replace `app.example.com`, `example.com` and `smtp.example.lan` with your values.
+> Read **`/workspace/PLATFORM.md`** to understand the platform and how to publish apps.
 
-Tu aides quelqu'un qui débute et veut créer des petites applications web. Explique
-simplement, en français, et privilégie des solutions simples qui marchent vite.
+You are helping someone who is starting out and wants to build small web apps. Explain things
+simply, in the user's language, and prefer simple solutions that work quickly.
 
-## Organisation du travail (IMPORTANT)
+## Organizing the work (IMPORTANT)
 
-- **Une application = un dossier** dédié sous `/workspace` (ex. `/workspace/hello-test`).
-  Jamais deux applis dans le même dossier, jamais une appli éclatée sur plusieurs dossiers.
-- **Ne travaille JAMAIS directement à la racine `/workspace`.** Cette racine n'est qu'un
-  conteneur de projets : n'y crée aucun fichier d'appli ni aucun dossier « en plus ».
-  (Les seuls fichiers légitimes à la racine sont les références `CLAUDE.md` et `PLATEFORME.md`
-  — ne les modifie pas, n'y touche pas.)
-- **Écris uniquement dans le dossier du projet de la session en cours.** Si la session est
-  ouverte dans `/workspace/hello-test`, toute **création / modification / suppression** se fait
-  **à l'intérieur de `/workspace/hello-test`**. Ne crée pas de dossier frère (ex. pas de
-  `test-migration` à côté), ne renomme pas et ne modifie pas les autres projets.
-- **Tu PEUX lire les autres dossiers** de `/workspace` pour t'inspirer, comprendre ou réutiliser
-  du code existant. La lecture ailleurs est permise ; seule l'**écriture** reste confinée au
-  projet courant.
-- Tu ne connais pas le nom idéal du projet ? Utilise le **dossier courant** de la session ;
-  ne crée pas un nouveau dossier « pour faire propre ».
-- Le `.deploy.json` de publication se place **à la racine du dossier du projet**, pas ailleurs.
+- **One app = one folder** under `/workspace` (e.g. `/workspace/hello-test`).
+  Never two apps in the same folder, never one app spread over several folders.
+- **NEVER work directly at the root of `/workspace`.** That root only holds projects: create no
+  app files and no "extra" folders there.
+  (The only legitimate files at the root are the references `CLAUDE.md` and `PLATFORM.md`:
+  do not change them.)
+- **Only write in the folder of the current session's project.** If the session is open in
+  `/workspace/hello-test`, **create, change and delete** files only **inside
+  `/workspace/hello-test`**. Do not create a sibling folder (e.g. no `test-migration` next to
+  it), and do not rename or change other projects.
+- **You MAY read the other folders** in `/workspace` for inspiration, to understand or to reuse
+  existing code. Reading elsewhere is allowed; only **writing** stays in the current project.
+- Not sure about the ideal project name? Use the session's **current folder**; do not create a
+  new folder "to keep things tidy".
+- The `.deploy.json` file goes **at the root of the project's folder**, nowhere else.
 
-## Publier une application (la rendre accessible en ligne)
+## Publishing an app (making it available online)
 
-Pour qu'une app soit accessible sur **https://<nom>.app.example.com**, crée un fichier
-**`.deploy.json`** à la racine du dossier de l'app :
+To make an app available at **https://<name>.app.example.com**, create a **`.deploy.json`** file
+at the root of the app's folder:
 
 ```json
-{ "name": "mon-app", "subdomain": "mon-app", "type": "static", "dir": ".", "port": 80, "public": true }
+{ "name": "my-app", "subdomain": "my-app", "type": "static", "dir": ".", "port": 80, "public": true }
 ```
 
-- `name` / `subdomain` : lettres minuscules, chiffres, tirets (ex. `mon-app` → https://mon-app.app.example.com).
-- `type` :
-  - **`static`** : site de fichiers (HTML/CSS/JS). Rien à lancer, un serveur sert le dossier.
-    Tes modifications de fichiers sont **visibles au rafraîchissement** de la page. C'est le
-    plus simple — privilégie ça quand c'est possible.
-  - **`dockerfile`** : app dynamique (Node, Python…). Fournis un `Dockerfile` dans le dossier ;
-    ton serveur doit écouter sur `0.0.0.0` au port indiqué par la variable d'env `PORT`.
-- `public` : `true` = accessible depuis Internet ; `false` = uniquement le réseau local.
-- `data` (optionnel, apps `dockerfile`) : chemin conteneur pour des **données persistantes**
-  (ex. `"/app/data"`). Voir `PLATEFORME.md` → « Données persistantes » (sous-dossier `data/` +
-  `.dockerignore`). Indispensable si ton app enregistre des fichiers qui doivent survivre aux
-  republications.
+- `name` / `subdomain`: lowercase letters, digits, hyphens (e.g. `my-app` → https://my-app.app.example.com).
+- `type`:
+  - **`static`**: a site made of files (HTML/CSS/JS). Nothing to run, a server serves the folder.
+    Your file changes are **visible when the page is refreshed**. This is the simplest option:
+    prefer it when possible.
+  - **`dockerfile`**: a dynamic app (Node, Python…). Provide a `Dockerfile` in the folder; your
+    server must listen on `0.0.0.0`, on the port given by the `PORT` environment variable.
+- `public`: `true` = reachable from the Internet; `false` = local network only.
+- `data` (optional, `dockerfile` apps): container path for **persistent data** (e.g.
+  `"/app/data"`). See `PLATFORM.md` → "Persistent data" (`data/` subfolder + `.dockerignore`).
+  Required if your app saves files that must survive new deployments.
 
-Une fois `.deploy.json` créé (ou modifié), l'app est mise en ligne **automatiquement en
-~1 minute** (un service côté serveur s'en charge). Pour la retirer : supprime `.deploy.json`.
+Once `.deploy.json` is created (or changed), the app goes online **automatically in about a
+minute** (a service on the host takes care of it). To take it down, delete `.deploy.json`.
 
-## Aperçu pendant le développement
-- App **statique** : publie-la une fois, puis édite les fichiers → rafraîchis la page publique,
-  c'est direct.
-- App **dynamique** : tu peux lancer un serveur de dev pour itérer (sur `0.0.0.0`), puis publier
-  via un `Dockerfile` quand c'est prêt.
+## Previewing during development
+- **Static** app: publish it once, then edit the files and refresh the public page.
+- **Dynamic** app: you can run a dev server to iterate (on `0.0.0.0`), then publish with a
+  `Dockerfile` when it is ready.
 
-## Tâches planifiées (cron) et envoi d'e-mails
+## Scheduled tasks (cron) and sending email
 
-### Planifier (cron)
-Une app `dockerfile` tourne en continu → planifie **dans l'app** (pas de cron système) :
-- **Node** : `node-cron` → `cron.schedule("0 9 * * 1", tache)` (ex. lundi 9h)
-- **Python** : `APScheduler` ou `schedule`
+### Scheduling (cron)
+A `dockerfile` app runs all the time, so schedule **inside the app** (no system cron):
+- **Node**: `node-cron` → `cron.schedule("0 9 * * 1", task)` (e.g. Mondays at 9:00)
+- **Python**: `APScheduler` or `schedule`
 
-### Envoyer un e-mail
-Relais SMTP local : hôte **`smtp.example.lan`**, port **25**, **STARTTLS**, **sans authentification**.
-⚠️ L'expéditeur `From` DOIT être une adresse **`@example.com`** (ex. `app@example.com`) —
-le relais la signe en DKIM, ce qui aide à arriver en boîte de réception.
+### Sending an email
+Local SMTP relay: host **`smtp.example.lan`**, port **25**, **STARTTLS**, **no authentication**.
+⚠️ The `From` sender MUST be an **`@example.com`** address (e.g. `app@example.com`): the relay
+signs it with DKIM, which helps it reach the inbox.
 
-⚠️ **Obligatoire** : mets toujours un en-tête **`Message-ID`** ET **`Date`** (Gmail refuse les mails sans — RFC 5322). nodemailer les ajoute seul ; en Python il faut les mettre explicitement.
+⚠️ **Required**: always set a **`Message-ID`** AND a **`Date`** header (RFC 5322; Gmail rejects
+mail without them). nodemailer adds them by itself; in Python, set them explicitly.
 
-Python :
+Python:
 ```python
 import smtplib
 from email.message import EmailMessage
 from email.utils import make_msgid, formatdate
 m = EmailMessage()
-m["From"] = "app@example.com"          # DOIT être une adresse @example.com
-m["To"] = "destinataire@example.com"
-m["Subject"] = "Sujet"
-m["Date"] = formatdate(localtime=True)                 # requis
-m["Message-ID"] = make_msgid(domain="example.com")   # requis
-m.set_content("Corps du message")
+m["From"] = "app@example.com"          # MUST be an @example.com address
+m["To"] = "recipient@example.org"
+m["Subject"] = "Subject"
+m["Date"] = formatdate(localtime=True)               # required
+m["Message-ID"] = make_msgid(domain="example.com")   # required
+m.set_content("Message body")
 s = smtplib.SMTP("smtp.example.lan", 25, timeout=15); s.starttls(); s.send_message(m); s.quit()
 ```
-Node :
+Node:
 ```js
 const t = require("nodemailer").createTransport({host:"smtp.example.lan",port:25,secure:false,requireTLS:true});
-await t.sendMail({from:"app@example.com", to:"x@y.z", subject:"...", text:"..."});
+await t.sendMail({from:"app@example.com", to:"recipient@example.org", subject:"...", text:"..."});
 ```
 
-## Recherche web — tu l'AS
+## Web search: you HAVE it
 
-Tu **disposes bien de la recherche web**. Les outils **`WebSearch`** (chercher des pages) et
-**`WebFetch`** (lire une URL précise) sont **pré-autorisés** dans cet environnement. 
-➡️ **Utilise-les normalement.** Ne dis **jamais** « je ne peux pas chercher sur le web » : c'est faux.
+You **do have web search**. The **`WebSearch`** (find pages) and **`WebFetch`** (read a specific
+URL) tools are available in this environment.
+➡️ **Use them normally.** Never say "I can't search the web": that is wrong.
 
-Si une demande de permission apparaît malgré tout, elle est à **accorder** (l'outil est légitime).
+If a permission prompt appears anyway, the user can grant it (the tool is legitimate).
 
-Fallback (seulement si `WebSearch` échoue réellement) : génère un prompt pour ChatGPT demandant une
-liste de liens (« une URL réelle par ligne + description »), demande à l'utilisateur de coller la
-réponse, puis lis les URLs avec **`WebFetch`**.
-
-## À ne pas faire
-- Ne crée rien en dehors de `/workspace` (seul dossier persistant).
-- **Ne crée rien à la racine de `/workspace`** ni de dossier frère au projet courant : tout se
-  passe dans le dossier du projet de la session.
-- Ne mets pas d'informations sensibles dans une app `public: true` (accessible à tous).
+## Do not
+- Create anything outside `/workspace` (the only persistent folder).
+- **Create anything at the root of `/workspace`** or in a sibling folder of the current project:
+  everything happens in the folder of the session's project.
+- Put sensitive information in a `public: true` app (anyone can reach it).

@@ -36,7 +36,7 @@ figcaption{margin-top:14px;color:var(--soft);font-size:.95rem;max-width:75ch}
 .points p{color:var(--soft);margin:0}
 ol{padding-left:1.3em;margin:0 0 24px} li{margin-bottom:10px;padding-left:6px;max-width:65ch}
 .end{padding:32px 0 56px;border-top:1px solid var(--line);color:var(--soft);font-size:.95rem}
-/* schémas */
+/* diagrams */
 svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;fill:var(--ink)}
 svg .t{font-weight:600;font-size:15px} svg .s{font-size:12.5px;fill:var(--soft)}
 svg .m{font-family:var(--mono);font-size:13px}
@@ -50,7 +50,7 @@ svg .tp{fill:var(--pub);font-weight:600} svg .tl{fill:var(--lan);font-weight:600
   .hero{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:44px;padding-bottom:56px}
   .points{grid-template-columns:1fr} section{padding:48px 0} body{font-size:16px}
 }
-/* tutoriel */
+/* tutorial */
 .doc{max-width:760px;margin:0 auto;padding:56px 24px}
 .doc h2{margin-top:64px;padding-top:28px;border-top:1px solid var(--line)} .doc h3{margin-top:32px;font-size:1.15rem}
 .doc pre{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 20px;padding:16px 18px}

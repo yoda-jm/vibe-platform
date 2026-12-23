@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vibe-platform : créer et publier des applis web chez soi</title>
-<meta name="description" content="Une petite plateforme auto-hébergée pour créer des applis web avec Claude Code depuis un navigateur, et les publier en HTTPS avec un seul fichier.">
+<title>vibe-platform: build and publish web apps at home</title>
+<meta name="description" content="A small self-hosted platform for building web apps with Claude Code from a browser, and publishing them over HTTPS with a single file.">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -15,43 +15,43 @@
   <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--soft)"/></marker>
 </defs></svg>
 
-<nav class="wrap" aria-label="Principal"><b>vibe-platform</b><span><a href="tutoriel.html">Tutoriel</a><a href="https://github.com/yoda-jm/vibe-platform">GitHub</a></span></nav>
+<nav class="wrap" aria-label="Main"><b>vibe-platform</b><span><a href="tutorial.html">Tutorial</a><a href="https://github.com/yoda-jm/vibe-platform">GitHub</a></span></nav>
 
 <main>
 <div class="wrap hero">
   <div>
-    <h1>Créer une appli dans son navigateur, la publier avec un fichier</h1>
-    <p class="lead">vibe-platform s'installe sur une machine chez toi. On y crée des applis web avec Claude Code, et chacune obtient son adresse en HTTPS sans toucher à l'infra.</p>
-    <a class="btn" href="tutoriel.html">Suivre le tutoriel</a>
+    <h1>Build an app in your browser, publish it with one file</h1>
+    <p class="lead">vibe-platform runs on a machine in your home. You build web apps there with Claude Code, and each one gets its own HTTPS address without touching the infrastructure.</p>
+    <a class="btn" href="tutorial.html">Follow the tutorial</a>
   </div>
   <div class="file">
-    <header>mon-app/.deploy.json</header>
+    <header>my-app/.deploy.json</header>
     <pre tabindex="0"><code>{
-  "name": "mon-app",
+  "name": "my-app",
   "type": "static",
   "dir": ".",
   "public": true
 }</code></pre>
-    <footer>En ligne en une minute environ :<br>https://mon-app.app.example.com</footer>
+    <footer>Online in about a minute:<br>https://my-app.app.example.com</footer>
   </div>
 </div>
 
 <section><div class="wrap">
-  <h2>Les applis sont publiques, l'atelier reste chez toi</h2>
-  <p>Traefik reçoit tout le trafic, sur deux entrées séparées. Les applis passent par le port 443. CloudCLI, l'interface où l'on code, n'écoute que sur le port 8443.</p>
+  <h2>The apps are public, the workshop stays home</h2>
+  <p>Traefik receives all traffic, through two separate entrances. Apps go through port 443. CloudCLI, the interface you code in, is only served on port 8443.</p>
   <figure>
-    <div class="scroll" tabindex="0" role="group" aria-label="Schéma du réseau">
-    <svg viewBox="0 0 880 390" role="img" aria-label="Internet atteint les applis par le routeur et le port 443. Le port 8443, qui mène à CloudCLI, n'est pas redirigé et n'est joignable que du réseau local.">
+    <div class="scroll" tabindex="0" role="group" aria-label="Network diagram">
+    <svg viewBox="0 0 880 390" role="img" aria-label="The Internet reaches the apps through the router and port 443. Port 8443, which leads to CloudCLI, is not forwarded and can only be reached from the local network.">
       <rect class="zone" x="430" y="15" width="435" height="360" rx="12"/>
-      <text class="s" x="446" y="38">Machine Docker</text>
+      <text class="s" x="446" y="38">Docker host</text>
       <rect class="box" x="15" y="70" width="135" height="60" rx="8"/><text class="t c" x="82" y="105">Internet</text>
-      <rect class="box" x="225" y="70" width="135" height="60" rx="8"/><text class="t c" x="292" y="96">Routeur</text><text class="s c" x="292" y="115">redirige 80 et 443</text>
-      <rect class="box" x="15" y="280" width="135" height="60" rx="8"/><text class="t c" x="82" y="315">Réseau local</text>
-      <rect class="box" x="460" y="55" width="130" height="300" rx="8"/><text class="t c" x="525" y="200">Traefik</text><text class="s c" x="525" y="220">HTTPS automatique</text>
+      <rect class="box" x="225" y="70" width="135" height="60" rx="8"/><text class="t c" x="292" y="96">Router</text><text class="s c" x="292" y="115">forwards 80 and 443</text>
+      <rect class="box" x="15" y="280" width="135" height="60" rx="8"/><text class="t c" x="82" y="315">Local network</text>
+      <rect class="box" x="460" y="55" width="130" height="300" rx="8"/><text class="t c" x="525" y="200">Traefik</text><text class="s c" x="525" y="220">automatic HTTPS</text>
       <text class="m tp" x="472" y="105">:443</text><text class="m tl" x="472" y="315">:8443</text>
-      <rect class="box p" x="690" y="55" width="155" height="44" rx="8"/><text class="m c" x="767" y="82">mon-app</text>
-      <rect class="box p" x="690" y="111" width="155" height="44" rx="8"/><text class="m c" x="767" y="138">autre-app</text>
-      <rect class="box l" x="690" y="280" width="155" height="60" rx="8"/><text class="t c" x="767" y="306">CloudCLI</text><text class="s c" x="767" y="325">on code ici</text>
+      <rect class="box p" x="690" y="55" width="155" height="44" rx="8"/><text class="m c" x="767" y="82">my-app</text>
+      <rect class="box p" x="690" y="111" width="155" height="44" rx="8"/><text class="m c" x="767" y="138">other-app</text>
+      <rect class="box l" x="690" y="280" width="155" height="60" rx="8"/><text class="t c" x="767" y="306">CloudCLI</text><text class="s c" x="767" y="325">you code here</text>
       <path class="a p" d="M150 100H223" marker-end="url(#ap)"/>
       <path class="a p" d="M360 100H458" marker-end="url(#ap)"/>
       <path class="a p" d="M590 100H640V77H688" marker-end="url(#ap)"/>
@@ -60,79 +60,79 @@
       <path class="a l" d="M590 310H688" marker-end="url(#al)"/>
       <path class="a l" d="M292 130V184" stroke-dasharray="5 5"/>
       <path class="a l" d="M284 188 300 204M300 188 284 204" stroke-width="3"/>
-      <text class="c tl" x="292" y="228">8443 : jamais redirigé</text>
+      <text class="c tl" x="292" y="228">8443: never forwarded</text>
     </svg></div>
-    <figcaption>En <b class="pub">vert</b>, ce qui est joignable d'Internet. En <b class="lan">orange</b>, ce qui ne l'est que du réseau local. La protection de CloudCLI vient du routeur : tant qu'il ne redirige pas 8443, aucune connexion d'Internet n'y arrive.</figcaption>
+    <figcaption>In <b class="pub">green</b>, what the Internet can reach. In <b class="lan">orange</b>, what only the local network can. The router is what protects CloudCLI: as long as it does not forward 8443, no connection from the Internet gets there.</figcaption>
   </figure>
 </div></section>
 
 <section><div class="wrap">
-  <h2>Le bac à sable demande, la machine décide</h2>
-  <p>Claude Code n'a pas accès à Docker. Il écrit un fichier de quelques lignes, et un script de la machine le contrôle avant de générer lui-même la configuration.</p>
+  <h2>The sandbox asks, the host decides</h2>
+  <p>Claude Code has no access to Docker. It writes a file of a few lines, and a script on the host checks it before generating the configuration itself.</p>
   <figure>
-    <div class="scroll" tabindex="0" role="group" aria-label="Schéma de la publication">
-    <svg viewBox="0 0 880 330" role="img" aria-label="Claude Code écrit un manifeste. publish.sh le lit chaque minute, refuse ce qui est invalide, sinon génère un compose, démarre le conteneur, et Traefik ouvre la route.">
-      <rect class="zone" x="15" y="15" width="225" height="300" rx="12"/><text class="s" x="31" y="38">Bac à sable, sans accès à Docker</text>
-      <rect class="zone" x="300" y="15" width="565" height="300" rx="12"/><text class="s" x="316" y="38">Machine</text>
-      <rect class="box" x="45" y="220" width="165" height="64" rx="8"/><text class="t c" x="127" y="247">Claude Code</text><text class="s c" x="127" y="266">écrit l'appli</text>
+    <div class="scroll" tabindex="0" role="group" aria-label="Publishing diagram">
+    <svg viewBox="0 0 880 330" role="img" aria-label="Claude Code writes a manifest. publish.sh reads it every minute, rejects what is invalid, otherwise generates a Compose file and starts the container, and Traefik opens the route.">
+      <rect class="zone" x="15" y="15" width="225" height="300" rx="12"/><text class="s" x="31" y="38">Sandbox, no Docker access</text>
+      <rect class="zone" x="300" y="15" width="565" height="300" rx="12"/><text class="s" x="316" y="38">Host</text>
+      <rect class="box" x="45" y="220" width="165" height="64" rx="8"/><text class="t c" x="127" y="247">Claude Code</text><text class="s c" x="127" y="266">writes the app</text>
       <rect class="box p" x="45" y="75" width="165" height="64" rx="8"/><text class="m c" x="127" y="112">.deploy.json</text>
-      <rect class="box" x="325" y="75" width="140" height="64" rx="8"/><text class="m c" x="395" y="102">publish.sh</text><text class="s c" x="395" y="122">chaque minute</text>
-      <rect class="box" x="530" y="75" width="130" height="64" rx="8"/><text class="t c" x="595" y="102">Compose</text><text class="s c" x="595" y="122">généré</text>
-      <rect class="box" x="715" y="75" width="130" height="64" rx="8"/><text class="t c" x="780" y="102">Conteneur</text><text class="s c" x="780" y="122">un par appli</text>
-      <rect class="box l" x="325" y="220" width="140" height="64" rx="8"/><text class="t c" x="395" y="247">Refusé</text><text class="s c" x="395" y="266">rien n'est publié</text>
-      <rect class="box p" x="530" y="220" width="315" height="64" rx="8"/><text class="t c" x="687" y="247">Traefik ouvre la route</text><text class="m c" x="687" y="267">https://mon-app.app.example.com</text>
-      <path class="a" d="M127 220V141" marker-end="url(#as)"/><text class="s" x="137" y="184">écrit</text>
-      <path class="a p" d="M210 107H323" marker-end="url(#ap)"/><text class="s c" x="270" y="98">est lu</text>
-      <path class="a p" d="M465 107H528" marker-end="url(#ap)"/><text class="s c" x="495" y="98">valide</text>
-      <path class="a p" d="M660 107H713" marker-end="url(#ap)"/><text class="s c" x="685" y="98">lance</text>
-      <path class="a l" d="M395 139V218" marker-end="url(#al)"/><text class="s" x="405" y="184">invalide</text>
-      <path class="a p" d="M780 139V218" marker-end="url(#ap)"/><text class="s" x="770" y="184" text-anchor="end">découvert par ses labels</text>
+      <rect class="box" x="325" y="75" width="140" height="64" rx="8"/><text class="m c" x="395" y="102">publish.sh</text><text class="s c" x="395" y="122">every minute</text>
+      <rect class="box" x="530" y="75" width="130" height="64" rx="8"/><text class="t c" x="595" y="102">Compose</text><text class="s c" x="595" y="122">generated</text>
+      <rect class="box" x="715" y="75" width="130" height="64" rx="8"/><text class="t c" x="780" y="102">Container</text><text class="s c" x="780" y="122">one per app</text>
+      <rect class="box l" x="325" y="220" width="140" height="64" rx="8"/><text class="t c" x="395" y="247">Rejected</text><text class="s c" x="395" y="266">nothing is published</text>
+      <rect class="box p" x="530" y="220" width="315" height="64" rx="8"/><text class="t c" x="687" y="247">Traefik opens the route</text><text class="m c" x="687" y="267">https://my-app.app.example.com</text>
+      <path class="a" d="M127 220V141" marker-end="url(#as)"/><text class="s" x="137" y="184">writes</text>
+      <path class="a p" d="M210 107H323" marker-end="url(#ap)"/><text class="s c" x="270" y="98">read by</text>
+      <path class="a p" d="M465 107H528" marker-end="url(#ap)"/><text class="s c" x="495" y="98">valid</text>
+      <path class="a p" d="M660 107H713" marker-end="url(#ap)"/><text class="s c" x="685" y="98">starts</text>
+      <path class="a l" d="M395 139V218" marker-end="url(#al)"/><text class="s" x="405" y="184">invalid</text>
+      <path class="a p" d="M780 139V218" marker-end="url(#ap)"/><text class="s" x="770" y="184" text-anchor="end">found by its labels</text>
     </svg></div>
-    <figcaption>Pour retirer une appli, on supprime son <code>.deploy.json</code>. Le script arrête le conteneur au passage suivant et garde les données.</figcaption>
+    <figcaption>To take an app down, delete its <code>.deploy.json</code>. The script stops the container on its next run and keeps the data.</figcaption>
   </figure>
 </div></section>
 
 <section><div class="wrap">
-  <h2>Republier le code n'efface pas les données</h2>
-  <p>Une appli qui enregistre des fichiers déclare un dossier <code>data</code>. La machine lui donne un stockage à part, hors de l'espace où l'on code.</p>
+  <h2>Deploying new code does not erase the data</h2>
+  <p>An app that saves files declares a <code>data</code> folder. The host gives it separate storage, outside the space where you code.</p>
   <figure>
-    <div class="scroll" tabindex="0" role="group" aria-label="Schéma des données">
-    <svg viewBox="0 0 880 270" role="img" aria-label="Le code est reconstruit dans le conteneur à chaque publication. Le dossier data du projet n'est copié qu'une fois vers appdata, que le conteneur utilise ensuite.">
-      <rect class="zone" x="15" y="15" width="270" height="240" rx="12"/><text class="s" x="31" y="38">Espace de code : workspace/mon-app</text>
-      <rect class="box" x="45" y="60" width="210" height="60" rx="8"/><text class="t c" x="150" y="86">Code</text><text class="s c" x="150" y="105">et Dockerfile</text>
-      <rect class="box" x="45" y="170" width="210" height="60" rx="8"/><text class="m c" x="150" y="196">data/</text><text class="s c" x="150" y="215">données de départ</text>
-      <rect class="box" x="620" y="60" width="225" height="60" rx="8"/><text class="t c" x="732" y="86">Conteneur</text><text class="s c" x="732" y="105">remplacé si le code change</text>
-      <rect class="box p" x="620" y="170" width="225" height="60" rx="8"/><text class="m c" x="732" y="196">appdata/mon-app</text><text class="s c" x="732" y="215">conservé</text>
-      <path class="a" d="M255 90H618" marker-end="url(#as)"/><text class="s c" x="450" y="80">reconstruit à chaque publication</text>
-      <path class="a" d="M255 200H618" stroke-dasharray="5 5" marker-end="url(#as)"/><text class="s c" x="450" y="190">copié une seule fois, si le stockage est vide</text>
-      <path class="a p" d="M732 122V168" marker-start="url(#ap)" marker-end="url(#ap)"/><text class="s" x="744" y="149">lit et écrit</text>
+    <div class="scroll" tabindex="0" role="group" aria-label="Data diagram">
+    <svg viewBox="0 0 880 270" role="img" aria-label="The code is rebuilt into the container when it changes. The project's data folder is copied only once to appdata, which the container uses from then on.">
+      <rect class="zone" x="15" y="15" width="270" height="240" rx="12"/><text class="s" x="31" y="38">Workspace: workspace/my-app</text>
+      <rect class="box" x="45" y="60" width="210" height="60" rx="8"/><text class="t c" x="150" y="86">Code</text><text class="s c" x="150" y="105">and Dockerfile</text>
+      <rect class="box" x="45" y="170" width="210" height="60" rx="8"/><text class="m c" x="150" y="196">data/</text><text class="s c" x="150" y="215">starting data</text>
+      <rect class="box" x="620" y="60" width="225" height="60" rx="8"/><text class="t c" x="732" y="86">Container</text><text class="s c" x="732" y="105">replaced when the code changes</text>
+      <rect class="box p" x="620" y="170" width="225" height="60" rx="8"/><text class="m c" x="732" y="196">appdata/my-app</text><text class="s c" x="732" y="215">kept</text>
+      <path class="a" d="M255 90H618" marker-end="url(#as)"/><text class="s c" x="450" y="80">rebuilt when it changes</text>
+      <path class="a" d="M255 200H618" stroke-dasharray="5 5" marker-end="url(#as)"/><text class="s c" x="450" y="190">copied once, if the storage is empty</text>
+      <path class="a p" d="M732 122V168" marker-start="url(#ap)" marker-end="url(#ap)"/><text class="s" x="744" y="149">reads and writes</text>
     </svg></div>
-    <figcaption>Le stockage n'est pas une sauvegarde : pense à copier <code>appdata/</code> ailleurs.</figcaption>
+    <figcaption>This storage is not a backup: remember to copy <code>appdata/</code> somewhere else.</figcaption>
   </figure>
 </div></section>
 
 <section><div class="wrap">
-  <h2>À savoir avant de l'ouvrir à quelqu'un</h2>
+  <h2>Before you give someone access</h2>
   <div class="points">
-    <div><h3>CloudCLI donne un shell</h3><p>La personne qui s'y connecte travaille dans un conteneur et utilise ton abonnement Claude.</p></div>
-    <div><h3>Les applis tournent sur ta machine</h3><p>Leurs Dockerfiles sont construits et exécutés par le Docker de la machine. Réserve-lui une machine dédiée et des personnes de confiance.</p></div>
-    <div><h3>« Non publique » est un filtre d'IP</h3><p>Une appli <code>public: false</code> passe par le port 443, avec un filtre sur l'adresse source. Derrière un NAT, ce filtre peut laisser passer des visiteurs d'Internet.</p></div>
-    <div><h3>Une appli publique l'est pour tous</h3><p>La plateforme n'ajoute pas de connexion. Si l'appli contient des données sensibles, c'est à elle de les protéger.</p></div>
+    <div><h3>CloudCLI gives a shell</h3><p>Whoever logs in works inside a container and uses your Claude subscription.</p></div>
+    <div><h3>The apps run on your machine</h3><p>Their Dockerfiles are built and run by the host's Docker. Use a dedicated machine, and only let in people you trust.</p></div>
+    <div><h3>“Not public” is an IP filter</h3><p>A <code>public: false</code> app goes through port 443, with a filter on the source address. Behind a NAT, that filter may let Internet visitors through.</p></div>
+    <div><h3>A public app is public to everyone</h3><p>The platform does not add a login. If the app holds sensitive data, the app has to protect it.</p></div>
   </div>
 </div></section>
 
-<section id="installer"><div class="wrap">
-  <h2>Installer</h2>
-  <p>Il faut une machine Linux avec Docker, Docker Compose et <code>jq</code>, un nom de domaine et un abonnement Claude.</p>
+<section id="install"><div class="wrap">
+  <h2>Install</h2>
+  <p>You need a Linux machine with Docker, Docker Compose and <code>jq</code>, a domain name and a Claude subscription.</p>
   <ol>
-    <li>Fais pointer le domaine vers ton adresse IP publique.</li>
-    <li>Sur le routeur, redirige les ports 80 et 443 vers la machine. Ne redirige jamais 8443.</li>
-    <li>Clone le dépôt dans <code>/opt/vibe</code>, remplis <code>.env</code> et lance <code>apply.sh</code>.</li>
-    <li>Active les unités systemd : la plateforme démarre avec la machine et publie chaque minute.</li>
+    <li>Point the domain to your public IP address.</li>
+    <li>On the router, forward ports 80 and 443 to the machine. Never forward 8443.</li>
+    <li>Clone the repository into <code>/opt/vibe</code>, fill in <code>.env</code> and run <code>apply.sh</code>.</li>
+    <li>Enable the systemd units: the platform starts with the machine and publishes every minute.</li>
   </ol>
-  <a class="btn" href="tutoriel.html">Suivre le tutoriel</a>
+  <a class="btn" href="tutorial.html">Follow the tutorial</a>
 </div></section>
 </main>
-<div class="wrap"><footer class="end">Code sous licence MIT. Projet personnel, sans lien avec Anthropic, Traefik ou CloudCLI.</footer></div>
+<div class="wrap"><footer class="end">Code under the MIT license. A personal project, not affiliated with Anthropic, Traefik or CloudCLI.</footer></div>
 </body>
 </html>

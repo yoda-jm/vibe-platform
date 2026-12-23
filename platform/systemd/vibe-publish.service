@@ -1,5 +1,5 @@
 [Unit]
-Description=Auto-publish des apps du sandbox (génère les compose depuis les manifestes .deploy.json)
+Description=Auto-publish sandbox apps (generates Compose files from the .deploy.json manifests)
 After=docker.service
 Requires=docker.service
 

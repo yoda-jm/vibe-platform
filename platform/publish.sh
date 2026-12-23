@@ -1,45 +1,45 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-# AUTO-PUBLISH — à lancer SUR LA VM (accès Docker), PAS dans le sandbox CloudCLI.
+# AUTO-PUBLISH: run ON THE HOST (Docker access), NOT in the CloudCLI sandbox.
 #
-# Principe (sûr par conception) :
-#   - Le sandbox (où l'IA écrit du code) ne fait qu'écrire un petit manifeste
-#     workspace/<dossier>/.deploy.json — il n'a NI docker, NI la main sur la conf.
-#   - Ce script (privilégié, hôte) lit ces manifestes et GÉNÈRE le docker-compose
-#     de chaque app à partir de TEMPLATES DE CONFIANCE, puis démarre/arrête les conteneurs.
-#   - Traefik découvre les routes tout seul (aucun reload).
-#   - Réconciliation : une app sans manifeste est dépubliée automatiquement.
+# How it works:
+#   - The sandbox (where the AI writes code) only writes a small manifest,
+#     workspace/<folder>/.deploy.json. It has NO Docker and NO control over the config.
+#   - This script (privileged, on the host) reads the manifests and GENERATES each app's
+#     Compose file from TRUSTED TEMPLATES, then starts/stops the containers.
+#   - Traefik discovers the routes by itself (no reload).
+#   - Reconciliation: an app without a manifest is unpublished automatically.
 #
-# Manifeste (workspace/<dossier>/.deploy.json) :
-#   { "name":"mon-app", "subdomain":"mon-app", "type":"dockerfile",
+# Manifest (workspace/<folder>/.deploy.json):
+#   { "name":"my-app", "subdomain":"my-app", "type":"dockerfile",
 #     "dir":".", "port":8422, "public":true, "data":"/app/data" }
-#   type = "static" (sert un dossier via nginx) | "dockerfile" (build le Dockerfile de l'app)
-#   data = (optionnel) chemin ABSOLU conteneur pour des données PERSISTANTES. Monté depuis
-#          appdata/<name> (HORS du dossier de travail -> le sandbox ne peut jamais l'écraser,
-#          et un rebuild ne l'efface pas). Reprise automatique une seule fois du dossier
-#          data/ du projet s'il contient déjà des données. Mets `data/` dans un .dockerignore.
+#   type = "static" (serves a folder with nginx) | "dockerfile" (builds the app's Dockerfile)
+#   data = (optional) ABSOLUTE container path for PERSISTENT data. Mounted from
+#          appdata/<name> (OUTSIDE the workspace -> the sandbox cannot overwrite it, and a
+#          rebuild does not erase it). The project's data/ folder is copied there once, if
+#          it already holds data. Put `data/` in a .dockerignore.
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# Domaine des apps (<nom>.$DOMAIN) : variable d'env PUBLISH_DOMAIN, sinon .env.
-# On lit la seule ligne utile : inutile d'exposer le jeton Claude à ce script.
+# App domain (<name>.$DOMAIN): PUBLISH_DOMAIN environment variable, else .env.
+# Only the needed line is read: this script has no use for the Claude token.
 DOMAIN="${PUBLISH_DOMAIN:-}"
 if [ -z "$DOMAIN" ] && [ -f .env ]; then
   DOMAIN=$(sed -n 's/^PUBLISH_DOMAIN=//p' .env | tail -n1)
 fi
 [[ "$DOMAIN" =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]] \
-  || { echo "PUBLISH_DOMAIN absent ou invalide (voir .env.example)"; exit 1; }
+  || { echo "PUBLISH_DOMAIN missing or invalid (see .env.example)"; exit 1; }
 WS="workspace"
 APPS="apps"
-APPDATA="appdata"                                 # stores persistants, HORS du workspace
+APPDATA="appdata"                                 # persistent stores, OUTSIDE the workspace
 mkdir -p "$APPS" "$APPDATA"
 
-command -v jq >/dev/null || { echo "jq requis (apt-get install -y jq)"; exit 1; }
+command -v jq >/dev/null || { echo "jq is required (apt-get install -y jq)"; exit 1; }
 
 declare -A wanted
 
-# Vrai si $1, liens symboliques résolus, est $2 ou se trouve dessous.
+# True if $1, with symbolic links resolved, is $2 or is below it.
 inside() {
   local p; p=$(realpath -e -- "$1" 2>/dev/null) || return 1
   [ "$p" = "$2" ] || [[ "$p" == "$2"/* ]]
@@ -49,10 +49,10 @@ WS_REAL=$(realpath -e -- "$WS")
 shopt -s nullglob
 for manifest in "$WS"/*/.deploy.json; do
   appdir=$(dirname "$manifest"); folder=$(basename "$appdir")
-  # Le sandbox choisit le nom du dossier et peut y créer des liens symboliques.
-  [[ "$folder" =~ ^[A-Za-z0-9_]([A-Za-z0-9\ ._-]*[A-Za-z0-9._-])?$ ]] || { echo "SKIP $folder : nom de dossier invalide"; continue; }
+  # The sandbox picks the folder name and can create symbolic links in it.
+  [[ "$folder" =~ ^[A-Za-z0-9_]([A-Za-z0-9\ ._-]*[A-Za-z0-9._-])?$ ]] || { echo "SKIP $folder: invalid folder name"; continue; }
   app_real="$WS_REAL/$folder"
-  inside "$manifest" "$app_real" || { echo "SKIP $folder : lien symbolique hors du dossier de l'app"; continue; }
+  inside "$manifest" "$app_real" || { echo "SKIP $folder: symbolic link leaves the app folder"; continue; }
   name=$(jq -r '.name // empty' "$manifest")
   sub=$(jq -r '.subdomain // .name // empty' "$manifest")
   type=$(jq -r '.type // "static"' "$manifest")
@@ -61,33 +61,33 @@ for manifest in "$WS"/*/.deploy.json; do
   public=$(jq -r 'if has("public") then .public else true end' "$manifest")
   dataPath=$(jq -r '.data // empty' "$manifest")
 
-  # Validation stricte (anti-injection : ces valeurs finissent dans des labels/paths)
-  [[ "$name" =~ ^[a-z0-9][a-z0-9-]{0,39}$ ]] || { echo "SKIP $manifest : name invalide"; continue; }
-  [[ "$sub"  =~ ^[a-z0-9][a-z0-9-]{0,39}$ ]] || { echo "SKIP $manifest : subdomain invalide"; continue; }
-  [[ "$port" =~ ^[0-9]{1,5}$ ]]              || { echo "SKIP $manifest : port invalide"; continue; }
-  # Listes blanches : `dir` et `data` sont recopiés dans le YAML, donc ni retour à la
-  # ligne, ni espace, ni guillemet, ni ':' (qui ajouterait une option de montage).
+  # Strict validation (against injection: these values end up in labels/paths)
+  [[ "$name" =~ ^[a-z0-9][a-z0-9-]{0,39}$ ]] || { echo "SKIP $manifest: invalid name"; continue; }
+  [[ "$sub"  =~ ^[a-z0-9][a-z0-9-]{0,39}$ ]] || { echo "SKIP $manifest: invalid subdomain"; continue; }
+  [[ "$port" =~ ^[0-9]{1,5}$ ]]              || { echo "SKIP $manifest: invalid port"; continue; }
+  # Allowlists: `dir` and `data` are copied into the YAML, so no newline, space, quote
+  # or ':' (which would add a mount option).
   [[ "$dir" =~ ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*/?$ && "$dir" != *..* ]] \
-    || { echo "SKIP $manifest : dir invalide"; continue; }
-  inside "$appdir/$dir" "$app_real" || { echo "SKIP $manifest : dir absent ou hors du dossier de l'app"; continue; }
+    || { echo "SKIP $manifest: invalid dir"; continue; }
+  inside "$appdir/$dir" "$app_real" || { echo "SKIP $manifest: dir is missing or outside the app folder"; continue; }
   if [ -n "$dataPath" ]; then
     [[ "$dataPath" =~ ^(/[A-Za-z0-9._-]+)+/?$ && "$dataPath" != *..* ]] \
-      || { echo "SKIP $manifest : data invalide (chemin absolu simple attendu)"; continue; }
+      || { echo "SKIP $manifest: invalid data (expected a simple absolute path)"; continue; }
   fi
   wanted[$name]=1
 
   mw_line=""
   [ "$public" = "true" ] || mw_line="      - traefik.http.routers.$name.middlewares=lan-only"
 
-  # Store de données persistantes (optionnel) : appdata/<name> -> $dataPath (hors workspace)
+  # Persistent data store (optional): appdata/<name> -> $dataPath (outside workspace)
   data_vol=""
   if [ -n "$dataPath" ]; then
     mkdir -p "$APPDATA/$name"
-    # Reprise unique : si le store est vide mais que le projet a déjà des données, on les adopte
+    # One-time import: if the store is empty but the project already has data, adopt it
     if [ -z "$(ls -A "$APPDATA/$name" 2>/dev/null)" ] \
        && inside "$WS/$folder/data" "$app_real" && [ -d "$WS/$folder/data" ] && [ -n "$(ls -A "$WS/$folder/data" 2>/dev/null)" ]; then
       cp -a "$WS/$folder/data/." "$APPDATA/$name/"
-      echo "   (données initiales adoptées depuis $WS/$folder/data)"
+      echo "   (initial data adopted from $WS/$folder/data)"
     fi
     chmod -R 0777 "$APPDATA/$name" 2>/dev/null || true
     data_vol="      - ../../$APPDATA/$name:$dataPath"
@@ -106,7 +106,7 @@ for manifest in "$WS"/*/.deploy.json; do
     vols=""
     svc_port=$port
   else
-    echo "SKIP $manifest : type inconnu '$type'"; continue
+    echo "SKIP $manifest: unknown type '$type'"; continue
   fi
 
   [ -n "$data_vol" ] && vols="${vols:+$vols
@@ -115,7 +115,7 @@ for manifest in "$WS"/*/.deploy.json; do
 $vols"
 
   cat > "$out/docker-compose.yml" <<YAML
-# GÉNÉRÉ par publish.sh — ne pas éditer à la main (source: $WS/$folder/.deploy.json)
+# GENERATED by publish.sh, do not edit by hand (source: $WS/$folder/.deploy.json)
 name: app-$name
 networks: { edge: { external: true } }
 services:
@@ -140,11 +140,11 @@ YAML
   ( cd "$out" && docker compose up -d --build )
 done
 
-# Réconciliation : dépublier ce qui n'a plus de manifeste (mais garder appdata/ = données)
+# Reconciliation: unpublish apps without a manifest (but keep appdata/ = data)
 for d in "$APPS"/*/; do
   n=$(basename "$d")
   if [ -z "${wanted[$n]:-}" ]; then
-    echo "<< unpublish $n  (données conservées dans $APPDATA/$n)"
+    echo "<< unpublish $n  (data kept in $APPDATA/$n)"
     ( cd "$d" && docker compose down 2>/dev/null || true )
     rm -rf "$d"
   fi

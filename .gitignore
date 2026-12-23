@@ -1,13 +1,13 @@
 # Secrets
 .env
-# Données d'exécution
+# Runtime data
 platform/letsencrypt/
 platform/cloudcli/
 platform/apps/
 platform/appdata/
 cloudcli-docker/data/
 cloudcli-docker/claude-config/
-# Projets créés dans CloudCLI (seules les deux docs modèles sont versionnées)
+# Projects created in CloudCLI (only the two template docs are tracked)
 platform/workspace/*
 !platform/workspace/CLAUDE.md
-!platform/workspace/PLATEFORME.md
+!platform/workspace/PLATFORM.md

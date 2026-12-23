@@ -1,5 +1,5 @@
 [Unit]
-Description=Vérifie toutes les minutes s'il y a des apps à (dé)publier
+Description=Checks every minute for apps to publish or unpublish
 
 [Timer]
 OnBootSec=30s
