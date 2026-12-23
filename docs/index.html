@@ -6,60 +6,7 @@
 <title>vibe-platform : créer et publier des applis web chez soi</title>
 <meta name="description" content="Une petite plateforme auto-hébergée pour créer des applis web avec Claude Code depuis un navigateur, et les publier en HTTPS avec un seul fichier.">
 <meta name="color-scheme" content="light dark">
-<style>
-:root{
-  --bg:#f3f6f4; --card:#ffffff; --ink:#15231e; --soft:#53655d; --line:#cbd6d0;
-  --pub:#08704f; --pub-bg:#dcf0e7; --lan:#a8470f; --lan-bg:#fbe7da;
-  --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#101815; --card:#182420; --ink:#e6eeea; --soft:#9db0a7; --line:#34453d;
-  --pub:#5fd3a8; --pub-bg:#173a2d; --lan:#f2a16c; --lan-bg:#43281a;
-}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--pub);text-underline-offset:3px}
-a:focus-visible,.scroll:focus-visible,pre:focus-visible{outline:3px solid var(--pub);outline-offset:3px}
-.wrap{max-width:1000px;margin:0 auto;padding:0 24px}
-nav.wrap{display:flex;justify-content:space-between;align-items:center;padding-top:24px;font-family:var(--mono);font-size:15px}
-nav b{font-weight:600}
-.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center;padding-top:72px;padding-bottom:88px}
-h1{font-size:clamp(2rem,4.2vw,2.8rem);line-height:1.08;letter-spacing:-.03em;margin:0 0 20px;text-wrap:balance}
-h2{font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
-h3{font-size:1.05rem;margin:0 0 6px}
-p{margin:0 0 16px;max-width:65ch}
-.lead{font-size:1.15rem;color:var(--soft)}
-.btn{display:inline-block;margin-top:8px;padding:11px 20px;border-radius:8px;background:var(--pub);color:var(--bg);font-weight:600;text-decoration:none}
-code,pre{font-family:var(--mono);font-size:.88em}
-pre{margin:0;padding:20px;overflow-x:auto;line-height:1.65}
-.file{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.file header{padding:10px 20px;border-bottom:1px solid var(--line);font:14px var(--mono);color:var(--soft)}
-.file footer{padding:14px 20px;background:var(--pub-bg);font:14px/1.5 var(--mono);color:var(--pub);overflow-wrap:anywhere}
-section{padding:64px 0;border-top:1px solid var(--line)}
-figure{margin:28px 0 0}
-.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
-svg{display:block;width:100%;min-width:760px;height:auto}
-figcaption{margin-top:14px;color:var(--soft);font-size:.95rem;max-width:75ch}
-.pub{color:var(--pub)} .lan{color:var(--lan)}
-.points{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;margin-top:28px}
-.points p{color:var(--soft);margin:0}
-ol{padding-left:1.3em;margin:0 0 24px} li{margin-bottom:10px;padding-left:6px;max-width:65ch}
-.end{padding:32px 0 56px;border-top:1px solid var(--line);color:var(--soft);font-size:.95rem}
-/* schémas */
-svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;fill:var(--ink)}
-svg .t{font-weight:600;font-size:15px} svg .s{font-size:12.5px;fill:var(--soft)}
-svg .m{font-family:var(--mono);font-size:13px}
-svg .c{text-anchor:middle}
-.box{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
-.zone{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:5 5}
-.box.p{fill:var(--pub-bg);stroke:var(--pub)} .box.l{fill:var(--lan-bg);stroke:var(--lan)}
-.a{fill:none;stroke:var(--soft);stroke-width:2} .a.p{stroke:var(--pub)} .a.l{stroke:var(--lan)}
-svg .tp{fill:var(--pub);font-weight:600} svg .tl{fill:var(--lan);font-weight:600}
-@media (max-width:760px){
-  .hero{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:44px;padding-bottom:56px}
-  .points{grid-template-columns:1fr} section{padding:48px 0} body{font-size:16px}
-}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;min-width:0;width:0" aria-hidden="true"><defs>
@@ -68,14 +15,14 @@ svg .tp{fill:var(--pub);font-weight:600} svg .tl{fill:var(--lan);font-weight:600
   <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--soft)"/></marker>
 </defs></svg>
 
-<nav class="wrap" aria-label="Principal"><b>vibe-platform</b><a href="https://github.com/yoda-jm/vibe-platform">Code sur GitHub</a></nav>
+<nav class="wrap" aria-label="Principal"><b>vibe-platform</b><span><a href="tutoriel.html">Tutoriel</a><a href="https://github.com/yoda-jm/vibe-platform">GitHub</a></span></nav>
 
 <main>
 <div class="wrap hero">
   <div>
     <h1>Créer une appli dans son navigateur, la publier avec un fichier</h1>
     <p class="lead">vibe-platform s'installe sur une machine chez toi. On y crée des applis web avec Claude Code, et chacune obtient son adresse en HTTPS sans toucher à l'infra.</p>
-    <a class="btn" href="#installer">Installer</a>
+    <a class="btn" href="tutoriel.html">Suivre le tutoriel</a>
   </div>
   <div class="file">
     <header>mon-app/.deploy.json</header>
@@ -183,7 +130,7 @@ svg .tp{fill:var(--pub);font-weight:600} svg .tl{fill:var(--lan);font-weight:600
     <li>Clone le dépôt dans <code>/opt/vibe</code>, remplis <code>.env</code> et lance <code>apply.sh</code>.</li>
     <li>Active les unités systemd : la plateforme démarre avec la machine et publie chaque minute.</li>
   </ol>
-  <a class="btn" href="https://github.com/yoda-jm/vibe-platform#installation">Suivre le guide complet</a>
+  <a class="btn" href="tutoriel.html">Suivre le tutoriel</a>
 </div></section>
 </main>
 <div class="wrap"><footer class="end">Code sous licence MIT. Projet personnel, sans lien avec Anthropic, Traefik ou CloudCLI.</footer></div>

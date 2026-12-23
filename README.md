@@ -3,7 +3,7 @@
 Une petite plateforme auto-hébergée pour créer des applis web avec Claude Code depuis un
 navigateur, et les publier en HTTPS sans toucher à l'infra.
 
-**[Présentation et schémas](https://yoda-jm.github.io/vibe-platform/)**
+**[Présentation et schémas](https://yoda-jm.github.io/vibe-platform/)** · **[Tutoriel](https://yoda-jm.github.io/vibe-platform/tutoriel.html)**
 
 On code dans [CloudCLI](https://www.npmjs.com/package/@cloudcli-ai/cloudcli). Pour publier, on
 écrit un fichier `.deploy.json` dans le dossier de l'appli : en une minute environ, elle est
@@ -26,9 +26,13 @@ Internet ─(80/443)→ routeur ─→ machine Docker
 | `platform/systemd/` | Démarrage au boot, publication chaque minute |
 | `platform/workspace/` | Consignes données au Claude du bac à sable (modèles à adapter) |
 | `cloudcli-docker/` | Image de CloudCLI |
-| `docs/` | Page de présentation (GitHub Pages) |
+| `examples/` | Une appli statique et une appli avec données |
+| `tests/` | Tests de `publish.sh`, sans rien démarrer |
+| `docs/` | Présentation et tutoriel (GitHub Pages) |
 
 ## Installation
+
+Le [tutoriel](https://yoda-jm.github.io/vibe-platform/tutoriel.html) détaille chaque étape. En bref :
 
 Il faut une machine Linux avec Docker, Docker Compose et `jq`, et un domaine.
 
@@ -64,6 +68,14 @@ Il faut une machine Linux avec Docker, Docker Compose et `jq`, et un domaine.
   du contrôle seulement : un lien changé juste après n'est pas détecté.
 - Les Dockerfiles des applis sont construits et exécutés par le Docker de la machine.
   Réserve la plateforme à des personnes de confiance, sur une machine dédiée.
+
+## Tests et images
+
+La CI vérifie les scripts, teste `publish.sh` avec des manifestes valides et hostiles, et
+construit les images, y compris une fois par semaine. En local : `./tests/publish_test.sh`.
+
+L'image CloudCLI n'est pas publiée : elle contient Claude Code, dont la licence est
+propriétaire. Chacun la construit chez soi, ce qui donne aussi la dernière version.
 
 ## Licence
 

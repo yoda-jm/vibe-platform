@@ -1,0 +1,1 @@
+{ "name": "compteur", "subdomain": "compteur", "type": "dockerfile", "dir": ".", "port": 8080, "public": true, "data": "/app/data" }
