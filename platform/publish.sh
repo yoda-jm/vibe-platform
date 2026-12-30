@@ -136,8 +136,29 @@ ${vol_block}
 $mw_line
 YAML
 
-  echo ">> publish $name ($type, public=$public${dataPath:+, data=$dataPath})  -> https://$sub.$DOMAIN"
-  ( cd "$out" && docker compose up -d --build )
+  # Build only when something changed: the generated Compose file or, for a "dockerfile"
+  # app, the list of files in the build context with their size and date. Otherwise
+  # `up -d --no-build`, which does nothing if the container runs and restarts it if not.
+  # (Building every app every minute made dockerd grow until the kernel killed it.)
+  fp=$( { cat "$out/docker-compose.yml"
+          if [ "$type" = "dockerfile" ]; then
+            ctx=$(realpath -e -- "$appdir/$dir")
+            find "$ctx" \( -name node_modules -o -name .git -o -path "$ctx/data" \) -prune \
+                 -o -type f -printf '%P %s %T@\n' 2>/dev/null | LC_ALL=C sort
+          fi; } | sha256sum | cut -d' ' -f1 )
+  stamp="$out/.built"
+  if [ "$type" = "dockerfile" ] && { [ "$(cat "$stamp" 2>/dev/null)" != "$fp" ] \
+       || ! docker image inspect "app-$name-$name" >/dev/null 2>&1; }; then
+    echo ">> publish $name ($type, public=$public${dataPath:+, data=$dataPath}) [build]  -> https://$sub.$DOMAIN"
+    if ( cd "$out" && timeout 600 docker compose up -d --build ); then
+      echo "$fp" > "$stamp"
+    else
+      echo "!! $name: build failed or took over 10 min; retrying next run"
+    fi
+  else
+    ( cd "$out" && docker compose up -d --no-build ) >/dev/null 2>&1 \
+      || echo "!! $name: start failed"
+  fi
 done
 
 # Reconciliation: unpublish apps without a manifest (but keep appdata/ = data)

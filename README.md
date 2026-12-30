@@ -23,7 +23,8 @@ Internet ─(80/443)→ router ─→ Docker host
 | `platform/docker-compose.yml` | Traefik and CloudCLI |
 | `platform/publish.sh` | Reads the manifests, generates one Compose file per app, publishes and unpublishes |
 | `platform/apply.sh` | Starts the stack, then publishes the apps |
-| `platform/systemd/` | Start at boot, publish every minute |
+| `platform/systemd/` | Start at boot, publish every minute, nightly build cache cleanup |
+| `platform/host/setup.sh` | Docker host settings: live-restore, swap, units |
 | `platform/workspace/` | Instructions for the Claude in the sandbox (templates to adapt) |
 | `cloudcli-docker/` | CloudCLI image |
 | `examples/` | A static app and an app that keeps data |
@@ -47,8 +48,7 @@ You need a Linux machine with Docker, Docker Compose and `jq`, and a domain.
    mkdir -p cloudcli/claude-config cloudcli/data
    chown -R 1000:1000 cloudcli workspace
    ./apply.sh
-   cp systemd/* /etc/systemd/system/
-   systemctl daemon-reload
+   host/setup.sh    # live-restore, swap if none, systemd units and timeouts, cache cleanup
    systemctl enable vibe-platform.service
    systemctl enable --now vibe-publish.timer
    ```
@@ -75,7 +75,11 @@ CI checks the scripts, tests `publish.sh` with valid and hostile manifests, and 
 images, including once a week. Locally: `./tests/publish_test.sh`.
 
 The CloudCLI image is not published: it contains Claude Code, which has a proprietary license.
-Everyone builds it themselves, which also gets them the latest version.
+Everyone builds it themselves, which also gets them the latest version: `BUILD=1 ./apply.sh`
+rebuilds it (a plain `./apply.sh` keeps the current image, so a restart never waits on a build).
+
+`publish.sh` runs every minute but builds an app only when its files changed (name, size, date;
+`data/`, `node_modules` and `.git` are ignored) or its image is missing.
 
 ## License
 
