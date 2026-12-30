@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: ShellCheck
-        run: shellcheck --severity=warning platform/*.sh tests/*.sh
+        run: shellcheck --severity=warning platform/*.sh platform/host/*.sh tests/*.sh
       - name: publish.sh tests
         run: ./tests/publish_test.sh
       - name: Compose files

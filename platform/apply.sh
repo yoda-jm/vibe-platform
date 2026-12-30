@@ -5,8 +5,19 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-echo ">> Platform (Traefik + CloudCLI)"
-docker compose up -d --build
+# Traefik first, with no build: the sites come back at once, even if the CloudCLI build
+# is slow or hangs.
+echo ">> Ingress (Traefik)"
+docker compose up -d --no-build traefik
+
+# CloudCLI is rebuilt only on request (BUILD=1 ./apply.sh) or when its image is missing.
+echo ">> CloudCLI"
+if [ "${BUILD:-0}" = "1" ] || ! docker image inspect cloudcli-local >/dev/null 2>&1; then
+  timeout 1200 docker compose up -d --build cloudcli \
+    || { echo "!! CloudCLI build failed or too long: using the existing image"; docker compose up -d --no-build cloudcli || true; }
+else
+  docker compose up -d --no-build cloudcli
+fi
 
 echo ">> Publishing the apps"
 ./publish.sh

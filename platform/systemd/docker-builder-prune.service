@@ -1,0 +1,9 @@
+[Unit]
+Description=Trim the Docker build cache (keep at most 5 GB) and remove dangling images
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker builder prune -f --max-used-space 5GB
+ExecStart=/usr/bin/docker image prune -f

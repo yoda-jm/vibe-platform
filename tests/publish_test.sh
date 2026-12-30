@@ -60,6 +60,28 @@ publish
 ok "app removed"        rejected counter
 ok "data kept" test -f "$T/p/appdata/counter/visits.txt"
 
+# Builds only when the app changed (docker stub that logs calls and remembers built images)
+cat > "$T/bin/docker" <<STUB
+#!/bin/sh
+echo "\$*" >> "$T/calls"
+case "\$*" in
+  "image inspect "*) [ -f "$T/img-\$3" ]; exit ;;
+  *"--no-build"*) ;;
+  *"--build"*) touch "$T/img-app-counter-counter" ;;
+esac
+exit 0
+STUB
+builds() { : > "$T/calls"; publish; grep -c -- 'up -d --build' "$T/calls" || true; }
+cp "$ROOT/examples/counter/.deploy.json" "$W/counter/"
+ok "first run builds"          test "$(builds)" -eq 1
+ok "unchanged: no build"       test "$(builds)" -eq 0
+echo 43 > "$W/counter/data/visits.txt"
+ok "data/ change: no build"    test "$(builds)" -eq 0
+touch -d '2000-01-01' "$W/counter/Dockerfile"
+ok "code change: build"        test "$(builds)" -eq 1
+rm "$T/img-app-counter-counter"
+ok "missing image: build"      test "$(builds)" -eq 1
+
 sed -i '/^PUBLISH_DOMAIN=/d' "$T/p/.env"
 ok "refuses to run without a domain" bash -c '! (cd "$1" && PATH="$2:$PATH" ./publish.sh >/dev/null 2>&1)' _ "$T/p" "$T/bin"
 
